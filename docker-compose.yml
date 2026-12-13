@@ -1,0 +1,116 @@
+services:
+  service-rh:
+    build:
+      context: ../aegirxCare-rh
+      dockerfile: Dockerfile
+    environment:
+      SERVICE_NAME: rh
+    expose:
+      - "8080"
+    networks:
+      - aegiscare
+
+  service-pui:
+    build:
+      context: ../aegirxCare-pui
+      dockerfile: Dockerfile
+    environment:
+      SERVICE_NAME: pui
+    expose:
+      - "8080"
+    networks:
+      - aegiscare
+
+  service-achats:
+    build:
+      context: ../aegirxCare-achats
+      dockerfile: Dockerfile
+    environment:
+      SERVICE_NAME: achats
+    expose:
+      - "8080"
+    networks:
+      - aegiscare
+
+  service-gmao:
+    build:
+      context: ../aegirxCare-gmao
+      dockerfile: Dockerfile
+    environment:
+      SERVICE_NAME: gmao
+    expose:
+      - "8080"
+    networks:
+      - aegiscare
+
+  service-finances:
+    build:
+      context: ../aegirxCare-finances
+      dockerfile: Dockerfile
+    environment:
+      SERVICE_NAME: finances
+    expose:
+      - "8080"
+    networks:
+      - aegiscare
+
+  service-logistique:
+    build:
+      context: ../aegirxCare-logistique
+      dockerfile: Dockerfile
+    environment:
+      SERVICE_NAME: logistique
+    expose:
+      - "8080"
+    networks:
+      - aegiscare
+
+  service-qualite:
+    build:
+      context: ../aegirxCare-qualite
+      dockerfile: Dockerfile
+    environment:
+      SERVICE_NAME: qualite
+    expose:
+      - "8080"
+    networks:
+      - aegiscare
+
+  frontend:
+    build:
+      context: ../aegirxCare
+      dockerfile: Dockerfile
+    expose:
+      - "80"
+    networks:
+      - aegiscare
+
+  gateway:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      frontend:
+        condition: service_started
+      service-rh:
+        condition: service_healthy
+      service-pui:
+        condition: service_healthy
+      service-achats:
+        condition: service_healthy
+      service-gmao:
+        condition: service_healthy
+      service-finances:
+        condition: service_healthy
+      service-logistique:
+        condition: service_healthy
+      service-qualite:
+        condition: service_healthy
+    networks:
+      - aegiscare
+
+networks:
+  aegiscare:
+    driver: bridge
